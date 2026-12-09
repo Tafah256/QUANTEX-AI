@@ -21,6 +21,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
       - name: Install build tools
         run: |
           sudo apt-get update
@@ -35,6 +40,14 @@ jobs:
           python3 -m pip install --user --upgrade pip
           python3 -m pip install --user buildozer cython==0.29.36
 
+      - name: Prepare Android SDK for Buildozer
+        run: |
+          CMDLINE_TOOLS_DIR=$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          mkdir -p "$ANDROID_HOME/tools"
+          ln -s "$CMDLINE_TOOLS_DIR/bin" "$ANDROID_HOME/tools/bin"
+          echo "android.sdk_path = $ANDROID_HOME" >> buildozer.spec
+          echo "android.skip_update = True" >> buildozer.spec
+
       - name: Build Android APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
@@ -45,3 +58,4 @@ jobs:
         with:
           name: QUANTEX-AI-debug-APK
           path: bin/*.apk
+
